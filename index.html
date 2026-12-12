@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BriefReady – The Living Brief | CodeX</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Toast Notifications -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Confirmation Modal -->
+  <div id="confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+    <div class="modal-card modal-sm">
+      <h3 id="confirm-modal-title">Confirm Action</h3>
+      <p id="confirm-modal-message" class="muted-text"></p>
+      <div class="modal-actions">
+        <button id="confirm-modal-cancel" class="btn btn-secondary" type="button">Cancel</button>
+        <button id="confirm-modal-ok" class="btn btn-danger" type="button">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom / Edit Interpretation Modal -->
+  <div id="custom-fork-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="custom-fork-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="custom-fork-modal-title">Add / Edit Interpretation</h3>
+        <button id="btn-close-custom-fork" class="btn-icon" type="button" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="custom-fork-edit-id" />
+        <div class="form-group">
+          <label for="custom-fork-req-select">Vague Requirement</label>
+          <select id="custom-fork-req-select" class="input"></select>
+        </div>
+        <div class="form-group">
+          <label for="custom-fork-title">Interpretation Title *</label>
+          <input id="custom-fork-title" type="text" class="input" placeholder="e.g., Minimalist SaaS Layout" />
+        </div>
+        <div class="form-group">
+          <label for="custom-fork-explanation">Explanation *</label>
+          <textarea id="custom-fork-explanation" class="input" rows="2"></textarea>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="custom-fork-features">Features Included (comma-separated)</label>
+            <textarea id="custom-fork-features" class="input" rows="2"></textarea>
+          </div>
+          <div class="form-group">
+            <label for="custom-fork-assumptions">Assumptions (comma-separated)</label>
+            <textarea id="custom-fork-assumptions" class="input" rows="2"></textarea>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="custom-fork-impact">Potential Scope Impact</label>
+          <input id="custom-fork-impact" type="text" class="input" placeholder="e.g., Medium effort, +1 week UI polish" />
+        </div>
+        <div class="form-group">
+          <label for="custom-fork-missing">Missing Information</label>
+          <input id="custom-fork-missing" type="text" class="input" placeholder="e.g., Brand palette, font preferences" />
+        </div>
+        <div class="form-group">
+          <label for="custom-fork-question">Suggested Clarification Question</label>
+          <input id="custom-fork-question" type="text" class="input" />
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button id="btn-save-custom-fork" class="btn btn-primary" type="button">Save Interpretation</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add / Edit Question Modal -->
+  <div id="question-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="q-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="q-modal-title">Add Clarification Question</h3>
+        <button id="btn-close-question" class="btn-icon" type="button" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="q-edit-id" />
+        <div class="grid-3">
+          <div class="form-group">
+            <label for="q-category">Category</label>
+            <select id="q-category" class="input">
+              <option value="Unclear Requirement">Unclear Requirement</option>
+              <option value="Missing Information">Missing Information</option>
+              <option value="Interpretation Fork">Interpretation Fork</option>
+              <option value="Budget & Timeline">Budget &amp; Timeline</option>
+              <option value="Constraints & Acceptance">Constraints &amp; Acceptance</option>
+              <option value="Deliverables">Deliverables</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="q-priority">Priority</label>
+            <select id="q-priority" class="input">
+              <option value="High">High</option>
+              <option value="Medium">Medium</option>
+              <option value="Low">Low</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="q-type">Answer Type</label>
+            <select id="q-type" class="input">
+              <option value="short_text">Short Text</option>
+              <option value="long_text">Long Text</option>
+              <option value="yes_no">Yes / No</option>
+              <option value="multiple_choice">Multiple Choice</option>
+              <option value="date">Date</option>
+              <option value="number">Number</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="q-original-req">Original Requirement Reference</label>
+          <input id="q-original-req" type="text" class="input" placeholder="Exact phrase or source requirement" />
+        </div>
+        <div class="form-group">
+          <label for="q-text">Question Description *</label>
+          <textarea id="q-text" class="input" rows="2" placeholder="Write a clear question for the client..."></textarea>
+        </div>
+        <div id="q-options-group" class="form-group hidden">
+          <label for="q-options">Multiple Choice Options (comma-separated)</label>
+          <input id="q-options" type="text" class="input" placeholder="Option A, Option B, Option C" />
+        </div>
+        <label class="checkbox-inline">
+          <input id="q-mandatory" type="checkbox" />
+          <span>Mark as mandatory for client submission</span>
+        </label>
+      </div>
+      <div class="modal-actions">
+        <button id="btn-save-question" class="btn btn-primary" type="button">Save Question</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Version Preview Modal -->
+  <div id="version-preview-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="version-preview-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="version-preview-title">Version Snapshot</h3>
+        <button id="btn-close-version-preview" class="btn-icon" type="button" aria-label="Close">&times;</button>
+      </div>
+      <div id="version-preview-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- OWNER WORKSPACE SHELL                                     -->
+  <!-- ========================================================= -->
+  <div id="owner-shell" class="app-shell">
+    <div id="sidebar-overlay" class="sidebar-overlay hidden"></div>
+
+    <aside id="sidebar" class="sidebar" aria-label="Primary Navigation">
+      <div class="brand-box">
+        <div class="brand-logo">BR</div>
+        <div>
+          <div class="brand-title">BriefReady</div>
+          <div class="brand-sub">The Living Brief &bull; Round 3</div>
+        </div>
+      </div>
+
+      <div class="active-project-pill">
+        <span class="pill-label">Active Project</span>
+        <strong id="active-project-badge">None Selected</strong>
+      </div>
+
+      <nav id="nav-links" class="nav-links">
+        <button class="nav-btn active" data-view="dashboard" type="button">Dashboard</button>
+        <button class="nav-btn" data-view="new-brief" type="button">Create / Edit Brief</button>
+        <button class="nav-btn" data-view="projects" type="button">Saved Projects</button>
+        <button class="nav-btn" data-view="forks" type="button">Interpretation Forks</button>
+        <button class="nav-btn" data-view="answer-sheet" type="button">Client Answer Sheet</button>
+        <button class="nav-btn" data-view="followup" type="button">Follow-up Changes</button>
+        <button class="nav-btn" data-view="history" type="button">Change History</button>
+        <button class="nav-btn" data-view="settings" type="button">Settings</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div id="ai-mode-badge" class="status-badge status-neutral">Engine: Checking...</div>
+        <div class="team-credit">
+          <strong>Team CodeX</strong><br />
+          Aharshana R. &bull; Karishma L. &bull; Darshana R.
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="mobile-menu-btn" class="btn btn-secondary mobile-only" type="button" aria-label="Toggle Menu">&#9776;</button>
+          <div>
+            <h1 id="page-title" class="page-title">Dashboard</h1>
+            <p id="page-subtitle" class="page-subtitle">AI proposes. Code verifies. Clients confirm. Every change is tracked.</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <span id="mode-status-pill" class="badge badge-teal">Ready</span>
+        </div>
+      </header>
+
+      <main class="content-area">
+        <!-- VIEW: DASHBOARD -->
+        <section id="view-dashboard" class="view-section active">
+          <div class="stats-grid">
+            <div class="stat-card">
+              <span class="stat-label">Saved Projects</span>
+              <strong id="stat-total-projects" class="stat-value">0</strong>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Confirmed Requirements</span>
+              <strong id="stat-confirmed-reqs" class="stat-value">0</strong>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Open Interpretation Forks</span>
+              <strong id="stat-open-forks" class="stat-value">0</strong>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Pending Client Answers</span>
+              <strong id="stat-pending-answers" class="stat-value">0</strong>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Unreviewed Follow-up Diffs</span>
+              <strong id="stat-pending-diffs" class="stat-value">0</strong>
+            </div>
+          </div>
+
+          <div class="grid-2 dashboard-grid">
+            <div class="card">
+              <div class="card-header">
+                <h2>Active Living Brief Overview</h2>
+                <div class="btn-group">
+                  <button id="btn-dash-demo" class="btn btn-secondary" type="button">Load E-Commerce Demo</button>
+                  <button id="btn-dash-new" class="btn btn-primary" type="button">+ New Brief</button>
+                </div>
+              </div>
+              <div id="dashboard-active-summary" class="empty-state">
+                No project loaded yet. Create a new brief or load the E-Commerce demonstration project to explore all three Round 3 workflows.
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2>Recent Lifecycle Activity</h2>
+              </div>
+              <ul id="dashboard-activity-list" class="activity-list">
+                <li class="muted-text">No recorded events yet.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: CREATE / ANALYSE BRIEF (ROUND 2 CORE + SYNC) -->
+        <section id="view-new-brief" class="view-section">
+          <div class="card">
+            <div class="card-header">
+              <h2>1. Original Client Request (Immutable Source)</h2>
+              <div class="btn-group">
+                <button id="btn-load-sample-inline" class="btn btn-secondary" type="button">Insert Sample Request</button>
+                <button id="btn-save-project" class="btn btn-secondary" type="button">Save Project</button>
+                <button id="btn-analyse-brief" class="btn btn-primary" type="button">Analyse Request</button>
+              </div>
+            </div>
+            <div class="grid-3">
+              <div class="form-group">
+                <label for="brief-project-title">Project Title</label>
+                <input id="brief-project-title" type="text" class="input" placeholder="e.g., Modern E-Commerce Store" />
+              </div>
+              <div class="form-group">
+                <label for="brief-client-name">Client Name / Organization</label>
+                <input id="brief-client-name" type="text" class="input" placeholder="e.g., Nova Retail Ltd." />
+              </div>
+              <div class="form-group">
+                <label for="brief-project-category">Domain</label>
+                <select id="brief-project-category" class="input">
+                  <option value="Web Application">Web Application</option>
+                  <option value="E-Commerce">E-Commerce</option>
+                  <option value="Mobile App">Mobile App</option>
+                  <option value="SaaS Platform">SaaS Platform</option>
+                  <option value="Internal Tool">Internal Tool</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="brief-raw-input">Paste Client Message / Raw Brief *</label>
+              <textarea id="brief-raw-input" class="input" rows="5" placeholder="Paste the client's raw request here. Original client wording is always preserved verbatim..."></textarea>
+            </div>
+            <div id="analyse-loading" class="loading-bar hidden">Analysing client request &amp; verifying quotes against source text...</div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <h2>2. Exact Quote Verification &amp; Highlighting</h2>
+                <span id="quote-verification-summary" class="badge badge-neutral">Not Analysed</span>
+              </div>
+              <p class="help-text">
+                <span class="legend-chip hl-confirmed">Confirmed Quote</span>
+                <span class="legend-chip hl-vague">Vague / Ambiguous Term</span>
+              </p>
+              <div id="highlighted-source-box" class="source-highlight-box muted-text">
+                Run analysis to inspect verified quotes and detected ambiguities in context.
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2>3. Requirement Classification</h2>
+              </div>
+              <div class="classification-stack">
+                <div>
+                  <h3 class="subhead text-green">Confirmed (Code-Verified Quotes)</h3>
+                  <ul id="confirmed-list" class="bullet-list"><li class="muted-text">None yet.</li></ul>
+                </div>
+                <div>
+                  <h3 class="subhead text-orange">Unclear / Vague Terms</h3>
+                  <ul id="unclear-list" class="bullet-list"><li class="muted-text">None yet.</li></ul>
+                </div>
+                <div>
+                  <h3 class="subhead text-red">Missing Information</h3>
+                  <ul id="missing-list" class="bullet-list"><li class="muted-text">None yet.</li></ul>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <h2>4. Living Project Brief (Owner Editable)</h2>
+                <div class="btn-group">
+                  <button id="btn-export-brief-json" class="btn btn-secondary" type="button">Export JSON</button>
+                  <button id="btn-print-brief" class="btn btn-secondary" type="button">Export PDF / Print</button>
+                  <button id="btn-save-brief-edits" class="btn btn-primary" type="button">Save Brief Edits</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="editable-brief-summary">Executive Summary</label>
+                <textarea id="editable-brief-summary" class="input" rows="2"></textarea>
+              </div>
+              <div class="form-group">
+                <label for="editable-brief-scope">Confirmed Scope &amp; Pending Annotations</label>
+                <textarea id="editable-brief-scope" class="input" rows="4"></textarea>
+              </div>
+              <div class="grid-2">
+                <div class="form-group">
+                  <label for="editable-brief-deliverables">Deliverables</label>
+                  <textarea id="editable-brief-deliverables" class="input" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                  <label for="editable-brief-constraints">Timeline, Budget &amp; Constraints</label>
+                  <textarea id="editable-brief-constraints" class="input" rows="3"></textarea>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2>5. Missing-Info &amp; Decision Checklists</h2>
+              </div>
+              <h3 class="subhead">Missing Information Checklist</h3>
+              <div id="missing-checklist" class="checklist-box muted-text">Analyse a request to generate checklist items.</div>
+              <h3 class="subhead" style="margin-top: 1rem;">Owner Decision Checklist</h3>
+              <div id="decision-checklist" class="checklist-box muted-text">Checklist updates automatically across Forks, Answers, and Follow-ups.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: SAVED PROJECTS -->
+        <section id="view-projects" class="view-section">
+          <div class="card">
+            <div class="card-header">
+              <h2>Saved Living Brief Projects</h2>
+              <div class="btn-group">
+                <input id="projects-search" type="search" class="input input-sm" placeholder="Search projects..." />
+                <input id="import-project-file" type="file" accept=".json" class="hidden" />
+                <button id="btn-import-project-trigger" class="btn btn-secondary" type="button">Import Project JSON</button>
+              </div>
+            </div>
+            <div id="projects-list" class="projects-grid"></div>
+          </div>
+        </section>
+
+        <!-- VIEW: IMPROVEMENT 1 – INTERPRETATION FORKS -->
+        <section id="view-forks" class="view-section">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Interpretation Forks</h2>
+                <p id="forks-project-header" class="muted-text">Compare alternative meanings for vague terms. Selected interpretations remain "Pending Client Confirmation" until explicitly approved by the client.</p>
+              </div>
+              <div class="btn-group">
+                <button id="btn-add-custom-fork-open" class="btn btn-secondary" type="button">+ Custom Interpretation</button>
+                <button id="btn-generate-forks" class="btn btn-primary" type="button">Generate / Refresh Forks</button>
+              </div>
+            </div>
+            <div id="forks-empty-state" class="empty-state">
+              No vague requirements found yet. Analyse a brief in "Create / Edit Brief" first.
+            </div>
+            <div id="forks-container" class="forks-container"></div>
+          </div>
+        </section>
+
+        <!-- VIEW: IMPROVEMENT 2 – CLIENT ANSWER SHEET -->
+        <section id="view-answer-sheet" class="view-section">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Client Answer Sheet Builder</h2>
+                <p id="sheet-status-summary" class="muted-text">Prioritised clarification sheet synced with unclear requirements, missing info, and unresolved forks.</p>
+              </div>
+              <div class="btn-group">
+                <select id="sheet-priority-filter" class="input input-sm">
+                  <option value="ALL">All Priorities</option>
+                  <option value="High">High Priority</option>
+                  <option value="Medium">Medium Priority</option>
+                  <option value="Low">Low Priority</option>
+                </select>
+                <button id="btn-add-question" class="btn btn-secondary" type="button">+ Add Question</button>
+                <button id="btn-generate-questions" class="btn btn-primary" type="button">Auto-Generate Questions</button>
+              </div>
+            </div>
+
+            <div class="share-toolbar">
+              <div class="btn-group">
+                <button id="btn-generate-share-link" class="btn btn-teal" type="button">Generate Shareable Client Link</button>
+                <button id="btn-export-sheet-pdf" class="btn btn-secondary" type="button">Download PDF / Print</button>
+                <button id="btn-export-sheet-json" class="btn btn-secondary" type="button">Download JSON</button>
+                <button id="btn-copy-questions-text" class="btn btn-secondary" type="button">Copy Questions</button>
+              </div>
+              <div id="share-link-output" class="share-link-box hidden">
+                <input id="share-link-url" type="text" class="input input-sm" readonly />
+                <button id="btn-copy-share-link" class="btn btn-secondary btn-sm" type="button">Copy Link</button>
+                <button id="btn-open-share-link" class="btn btn-primary btn-sm" type="button">Open Client View</button>
+              </div>
+              <p id="share-mode-note" class="help-text"></p>
+            </div>
+
+            <div id="questions-editor-list" class="questions-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>Client Submissions &amp; Owner Review</h2>
+              <button id="btn-refresh-submissions" class="btn btn-secondary" type="button">Refresh Submissions</button>
+            </div>
+            <div id="client-submissions-panel" class="empty-state">
+              No client submissions yet. Share the client link above to collect validated responses.
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: IMPROVEMENT 3 – FOLLOW-UP DIFF & CHANGE TRACKING -->
+        <section id="view-followup" class="view-section">
+          <div class="card">
+            <div class="card-header">
+              <h2>Follow-up Request &amp; Scope Diff</h2>
+              <button id="btn-compare-followup" class="btn btn-primary" type="button">Compare Follow-up Request</button>
+            </div>
+            <div class="form-group">
+              <label for="followup-input">Paste Client Follow-up Message / Updated Requirements</label>
+              <textarea id="followup-input" class="input" rows="4" placeholder='e.g., "Update the website to have 8 pages instead of 5, add a mobile application, and include two additional payment methods."'></textarea>
+            </div>
+            <div id="followup-loading" class="loading-bar hidden">Comparing follow-up against original request &amp; latest accepted brief...</div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Detected Requirement Changes</h2>
+                <div id="followup-summary-badges" class="diff-legend">
+                  <span class="diff-badge diff-added">Added</span>
+                  <span class="diff-badge diff-removed">Removed</span>
+                  <span class="diff-badge diff-modified">Modified</span>
+                  <span class="diff-badge diff-unchanged">Unchanged</span>
+                  <span class="diff-badge diff-conflicting">Conflicting</span>
+                </div>
+              </div>
+              <div id="followup-actions-bar" class="btn-group hidden">
+                <button id="btn-reject-all-diffs" class="btn btn-danger" type="button">Reject Changes</button>
+                <button id="btn-approve-all-diffs" class="btn btn-primary" type="button">Approve Changes &amp; Update Brief</button>
+              </div>
+            </div>
+            <div id="followup-diff-list" class="diff-list">
+              <div class="empty-state">Submit a follow-up client message above to inspect Added, Removed, Modified, Unchanged, and Conflicting requirements.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: CHANGE HISTORY & VERSION CONTROL -->
+        <section id="view-history" class="view-section">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <h2>Project Lifecycle Timeline</h2>
+                <div class="btn-group">
+                  <button id="btn-export-history-json" class="btn btn-secondary" type="button">Export JSON</button>
+                  <button id="btn-export-history-pdf" class="btn btn-secondary" type="button">Export PDF / Print</button>
+                </div>
+              </div>
+              <div id="history-timeline" class="timeline-list">
+                <div class="empty-state">No events recorded for this project yet.</div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2>Saved Brief Versions &amp; Restore</h2>
+              </div>
+              <div id="versions-list" class="versions-list">
+                <div class="empty-state">Versions are created when a brief is analysed, answers are accepted, or follow-up changes are approved.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: SETTINGS -->
+        <section id="view-settings" class="view-section">
+          <div class="card">
+            <div class="card-header">
+              <h2>Privacy, AI &amp; Backup Settings</h2>
+            </div>
+            <div class="settings-stack">
+              <label class="checkbox-inline">
+                <input id="setting-offline-only" type="checkbox" />
+                <span><strong>Offline Rule-Based Mode Only</strong> — Never send client text to `/api/briefready` (100% local deterministic analysis).</span>
+              </label>
+              <label class="checkbox-inline">
+                <input id="setting-anonymize-export" type="checkbox" />
+                <span><strong>Redact Client Name in JSON Exports</strong> — Helpful when sharing anonymized hackathon demos.</span>
+              </label>
+              <div class="form-group">
+                <label for="setting-api-endpoint">Serverless API Endpoint Path</label>
+                <input id="setting-api-endpoint" type="text" class="input" value="/api/briefready" />
+                <span class="help-text">API keys are strictly stored in server-side environment variables, never in browser JavaScript.</span>
+              </div>
+              <hr class="divider" />
+              <div class="btn-group">
+                <button id="btn-backup-all" class="btn btn-secondary" type="button">Backup All Projects (JSON)</button>
+                <input id="restore-all-file" type="file" accept=".json" class="hidden" />
+                <button id="btn-restore-all-trigger" class="btn btn-secondary" type="button">Restore Backup (JSON)</button>
+                <button id="btn-clear-all-data" class="btn btn-danger" type="button">Clear All Local Data</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- SEPARATE CLIENT-FACING ANSWER PORTAL (?sheet=TOKEN)       -->
+  <!-- ========================================================= -->
+  <div id="client-portal" class="client-portal hidden">
+    <div class="client-container">
+      <header class="client-header">
+        <div class="brand-box">
+          <div class="brand-logo">BR</div>
+          <div>
+            <div class="brand-title">BriefReady Client Answer Sheet</div>
+            <div class="brand-sub">Please review and answer the clarification questions below</div>
+          </div>
+        </div>
+        <div class="client-project-meta">
+          <h1 id="client-project-title">Project Clarification</h1>
+          <p id="client-sheet-meta" class="muted-text"></p>
+        </div>
+      </header>
+
+      <div id="client-validation-error" class="alert-error hidden" role="alert"></div>
+
+      <form id="client-questions-form" class="client-form" novalidate></form>
+
+      <div id="client-action-bar" class="client-action-bar">
+        <button id="btn-client-save-draft" class="btn btn-secondary" type="button">Save Draft</button>
+        <button id="btn-client-submit" class="btn btn-primary" type="button">Submit Confirmed Answers</button>
+      </div>
+
+      <div id="client-confirmation-box" class="card client-confirmation hidden">
+        <h2 class="text-green">Thank You — Answers Submitted</h2>
+        <p>Your responses have been recorded for owner review. The project brief will only be updated once the project owner reviews and accepts your answers.</p>
+        <div class="btn-group" style="margin-top: 1rem;">
+          <button id="btn-download-client-receipt" class="btn btn-secondary" type="button">Download Submission Receipt (JSON)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
