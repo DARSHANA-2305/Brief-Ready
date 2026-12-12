@@ -1,4 +1,5 @@
 
+```javascript
 /* ============================================================================
  * BriefReady – The Living Brief (Round 3)
  * File: app.js
@@ -241,21 +242,45 @@
   }
 
   /* -------------------- Storage & Project Factory -------------------- */
+  function safeGetStorage(key) {
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  }
+
+  function safeSetStorage(key, val) {
+    try {
+      localStorage.setItem(key, val);
+    } catch {
+      // Ignore storage quota / restricted mode errors
+    }
+  }
+
+  function safeRemoveStorage(key) {
+    try {
+      localStorage.removeItem(key);
+    } catch {
+      // Ignore
+    }
+  }
+
   function loadState() {
     try {
-      const rawProjects = localStorage.getItem(STORAGE_KEY);
+      const rawProjects = safeGetStorage(STORAGE_KEY);
       const parsed = rawProjects ? JSON.parse(rawProjects) : [];
       state.projects = Array.isArray(parsed) ? parsed : [];
     } catch {
       state.projects = [];
     }
     try {
-      const rawSettings = localStorage.getItem(SETTINGS_KEY);
+      const rawSettings = safeGetStorage(SETTINGS_KEY);
       state.settings = rawSettings ? { ...DEFAULT_SETTINGS, ...JSON.parse(rawSettings) } : { ...DEFAULT_SETTINGS };
     } catch {
       state.settings = { ...DEFAULT_SETTINGS };
     }
-    const savedActive = localStorage.getItem(ACTIVE_ID_KEY);
+    const savedActive = safeGetStorage(ACTIVE_ID_KEY);
     if (savedActive && state.projects.some((p) => p.id === savedActive)) {
       state.activeProjectId = savedActive;
     } else if (state.projects.length > 0) {
@@ -264,13 +289,13 @@
   }
 
   function saveState() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state.projects));
+    safeSetStorage(STORAGE_KEY, JSON.stringify(state.projects));
     if (state.activeProjectId) {
-      localStorage.setItem(ACTIVE_ID_KEY, state.activeProjectId);
+      safeSetStorage(ACTIVE_ID_KEY, state.activeProjectId);
     } else {
-      localStorage.removeItem(ACTIVE_ID_KEY);
+      safeRemoveStorage(ACTIVE_ID_KEY);
     }
-    localStorage.setItem(SETTINGS_KEY, JSON.stringify(state.settings));
+    safeSetStorage(SETTINGS_KEY, JSON.stringify(state.settings));
   }
 
   function getActiveProject() {
@@ -1630,9 +1655,14 @@
     } catch {
       const token = uid("local");
       p.shareToken = token;
-      const store = JSON.parse(localStorage.getItem(LOCAL_SHEETS_KEY) || "{}");
+      let store = {};
+      try {
+        store = JSON.parse(safeGetStorage(LOCAL_SHEETS_KEY) || "{}");
+      } catch {
+        store = {};
+      }
       store[token] = sheetPayload;
-      localStorage.setItem(LOCAL_SHEETS_KEY, JSON.stringify(store));
+      safeSetStorage(LOCAL_SHEETS_KEY, JSON.stringify(store));
       const encoded = encodeBase64Utf8(JSON.stringify({ token, ...sheetPayload }));
       const base = window.location.href.split("?")[0];
       shareUrl = `${base}?sheet=b64_${encoded}`;
@@ -1761,8 +1791,12 @@
         sheetData = null;
       }
       if (!sheetData) {
-        const localStore = JSON.parse(localStorage.getItem(LOCAL_SHEETS_KEY) || "{}");
-        sheetData = localStore[sheetParam] || null;
+        try {
+          const localStore = JSON.parse(safeGetStorage(LOCAL_SHEETS_KEY) || "{}");
+          sheetData = localStore[sheetParam] || null;
+        } catch {
+          sheetData = null;
+        }
       }
     }
 
@@ -1787,7 +1821,7 @@
 
     let lastReceipt = null;
     try {
-      const priorReceipt = localStorage.getItem(submittedKey);
+      const priorReceipt = safeGetStorage(submittedKey);
       if (priorReceipt) {
         lastReceipt = JSON.parse(priorReceipt);
         form.classList.add("hidden");
@@ -1804,7 +1838,7 @@
 
     let draft = {};
     try {
-      draft = JSON.parse(localStorage.getItem(draftKey) || "{}");
+      draft = JSON.parse(safeGetStorage(draftKey) || "{}");
     } catch {
       draft = {};
     }
@@ -1877,7 +1911,7 @@
       items.forEach((i) => {
         map[i.questionId] = { answer: i.answer, comments: i.comments };
       });
-      localStorage.setItem(draftKey, JSON.stringify(map));
+      safeSetStorage(draftKey, JSON.stringify(map));
       showToast("Draft saved locally.");
     });
 
@@ -1937,8 +1971,8 @@
         saveState();
       }
 
-      localStorage.removeItem(draftKey);
-      localStorage.setItem(submittedKey, JSON.stringify(submission));
+      safeRemoveStorage(draftKey);
+      safeSetStorage(submittedKey, JSON.stringify(submission));
       lastReceipt = submission;
       form.classList.add("hidden");
       actionBar.classList.add("hidden");
@@ -2523,8 +2557,8 @@
         state.projects = [];
         state.activeProjectId = null;
         state.lastDiffResults = [];
-        localStorage.removeItem(STORAGE_KEY);
-        localStorage.removeItem(ACTIVE_ID_KEY);
+        safeRemoveStorage(STORAGE_KEY);
+        safeRemoveStorage(ACTIVE_ID_KEY);
         renderAll();
         showToast("All local data cleared.");
       });
