@@ -265,6 +265,13 @@ html, body {
   gap: 0.9rem;
 }
 
+.classification-stack,
+.settings-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
 /* Form Elements */
 .form-group {
   display: flex;
