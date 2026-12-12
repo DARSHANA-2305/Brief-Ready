@@ -252,7 +252,7 @@
           </div>
         </section>
 
-        <!-- VIEW: CREATE / ANALYSE BRIEF (ROUND 2 CORE + SYNC) -->
+        <!-- VIEW: CREATE / ANALYSE BRIEF -->
         <section id="view-new-brief" class="view-section">
           <div class="card">
             <div class="card-header">
@@ -383,7 +383,7 @@
           </div>
         </section>
 
-        <!-- VIEW: IMPROVEMENT 1 – INTERPRETATION FORKS -->
+        <!-- VIEW: INTERPRETATION FORKS -->
         <section id="view-forks" class="view-section">
           <div class="card">
             <div class="card-header">
@@ -403,7 +403,7 @@
           </div>
         </section>
 
-        <!-- VIEW: IMPROVEMENT 2 – CLIENT ANSWER SHEET -->
+        <!-- VIEW: CLIENT ANSWER SHEET -->
         <section id="view-answer-sheet" class="view-section">
           <div class="card">
             <div class="card-header">
@@ -452,7 +452,7 @@
           </div>
         </section>
 
-        <!-- VIEW: IMPROVEMENT 3 – FOLLOW-UP DIFF & CHANGE TRACKING -->
+        <!-- VIEW: FOLLOW-UP DIFF & CHANGE TRACKING -->
         <section id="view-followup" class="view-section">
           <div class="card">
             <div class="card-header">
@@ -589,5 +589,14 @@
   </div>
 
   <script src="app.js"></script>
+  <script>
+    window.addEventListener("DOMContentLoaded", function () {
+      var badge = document.getElementById("ai-mode-badge");
+      if (badge && badge.textContent.indexOf("Checking") !== -1) {
+        badge.textContent = "Error: app.js did not run (press F12 -> Console)";
+        badge.className = "status-badge badge-red";
+      }
+    });
+  </script>
 </body>
 </html>
